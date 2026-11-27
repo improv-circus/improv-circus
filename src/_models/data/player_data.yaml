@@ -30,6 +30,14 @@ christina:
   name: Christina
   image: generic-female.png
 
+gabe:
+  name: Gabe
+  image: generic-male.png
+
+catherine:
+  name: Catherine
+  image: catherine.png
+
 tim:
   name: Tim Whetham
   image: tim.png

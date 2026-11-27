@@ -31,7 +31,7 @@ export class Player {
     this.nickname = data.nickname ?? data.name.split(' ')[0];
     this.bio = data.bio ? markdown(data.bio) : undefined;
     this.bioText = data.bio;
-    this.image = imageUrl('people', data.image ?? 'default.png');
+    this.image = imageUrl('people', data.image ?? 'generic-male.png');
     this.location = data.location
     this.homeTown = data.home_town
     this.improvSince = data.improv_since
