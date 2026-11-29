@@ -1,0 +1,12 @@
+extends /layout
+
+block title
+  | Show details and tickets
+
+block meta
+  meta(name="robots" content="noindex")
+  script!= redirectScript
+
+block content
+  h1 Show details and tickets
+  p Taking you to the next show. If you are not redirected, #[a(href="/#shows") view upcoming shows].
