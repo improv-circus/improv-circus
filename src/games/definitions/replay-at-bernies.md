@@ -34,6 +34,10 @@ If the assistant is eliminated, the active players repeat those beats, moving th
 
 ## Host Tips
 
+**Quick explanation**
+
+> After this scene, you'll choose someone to take out of the replay. Their character stays in, and the other players have to supply their voice and movements.
+
 - Explain that eliminated players stay onstage and must be moved and voiced by the remaining players.
 - Keep the first scene short enough to repeat two or three times without losing momentum.
 - Make each audience choice clear before restarting the scene.

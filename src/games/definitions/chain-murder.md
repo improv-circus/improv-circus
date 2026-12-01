@@ -46,6 +46,18 @@ The scene-based clues, clear feedback, and fresh approaches above draw on [David
 
 ## Host Tips
 
+**Quick explanation**
+
+> Watch three clues travel down the line in mime and gibberish. At the end we'll find out how many made it through.
+
+**Sending guessers out**
+
+Send all guessers out together and start the audience explanation as they leave. Once they're out of earshot, take the three suggestions. Keep the waiting players out of earshot through each handoff.
+
+**Scoring**
+
+In a scored match, award two points for each distinct original detail correctly guessed during the reveal, up to six points. Count each detail once, even if several players knew it.
+
 - Write down the three original suggestions and keep the clue order clear for the audience and players.
 - Ask for an occupation and an object unrelated to the location so each clue adds something distinct. [Cameron D's short-form teaching notes](https://camerond.net/short_form_course.html) use this approach when gathering suggestions.
 - Pause the clock between pairs and resume it when the next guesser enters; never reset it for a new pair.

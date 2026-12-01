@@ -28,6 +28,10 @@ The comedy comes from treating a familiar fairy tale like a serious, developing 
 
 ## Host Tips
 
+**Quick explanation**
+
+> Give us a fairy tale. Our news team will cover it live as breaking news.
+
 Get the Story: The audience suggests a well-known fairy tale or children’s story. Host might ask for a quick summary of the fairy tale so everyone on team and audience knows what it’s about.
 
 Interviews: Anchor typically goes back to the field 2-3 times for interviews with different characters. Either anchor or interviewer can name the character being interviewed.

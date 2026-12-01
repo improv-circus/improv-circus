@@ -33,3 +33,13 @@ Both teams take the field, standing on opposite sides in a formation of one play
 > FRONT B: There was this girl, her name was…
 
 > Etc.
+
+## Host Tips
+
+**Quick explanation**
+
+> Give us a one-syllable name. The leaders set up each rhyme, and their team shouts the final word together. If a team misses, they rotate.
+
+**Scoring**
+
+In a scored match, have tech tally referee-called rotations by team. Award the full game points to the team with fewer rotations. Agree on the tie rule before play.

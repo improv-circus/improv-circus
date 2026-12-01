@@ -47,6 +47,18 @@ The general advice on scene-based clues and fresh approaches draws on [David Cha
 
 ## Host Tips
 
+**Quick explanation**
+
+> Our players will pass along where they shopped, who did the shopping, and what they bought, using only mime and gibberish. A gift ends each handoff.
+
+**Sending guessers out**
+
+Send all guessers out together and start the audience explanation as they leave. Once they're out of earshot, take the three suggestions. Brief a volunteer on the gift handoff before sending them out.
+
+**Scoring**
+
+In a scored match, award two points for each distinct original detail correctly guessed during the reveal, up to six points. Count each detail once, even if several players knew it.
+
 - Write down the original suggestions and explain their order before starting.
 - Pause the timer between pairs and resume it for each new guesser. Do not reset it to three minutes.
 - Keep waiting players out of earshot and ask the audience not to shout answers during the chain.

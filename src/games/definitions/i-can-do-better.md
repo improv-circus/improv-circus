@@ -43,6 +43,10 @@ Other challenges can target emotion or delivery: “I can look more shocked by t
 
 ## Host Tips
 
+**Quick explanation**
+
+> If a player thinks they can improve something in the scene, they'll call ‘I can do better!’ I'll decide whether they get to try and whether they keep the role.
+
 - Explain both outcomes: an accepted attempt keeps the challenger in the scene; a rejected attempt brings the original player back.
 - Ask “What can you do better?” before authorizing a tap-out. Get a clear proposal so the audience knows what to judge.
 - Give the challenger enough room to demonstrate the improvement, then make a clear, quick ruling.

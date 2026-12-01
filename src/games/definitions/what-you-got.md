@@ -52,6 +52,14 @@ If the students lose the rhythm, the referee rotates their team and gets a new r
 
 ## Host Tips
 
+**Quick explanation**
+
+> Each team gives us a line and a move three times, then asks ‘What You Got?’ If they lose the beat or go off topic, they rotate.
+
+**Scoring**
+
+In a scored match, have tech tally referee-called rotations by team. Award the full game points to the team with fewer rotations. Agree on the tie rule before play.
+
 - Demonstrate one leader repetition, two full-team repetitions, and the “What You Got?” handoff before beginning.
 - Clearly assign both sides of the relationship and announce the starting team.
 - Use a steady beat at a pace that lets the teams speak and move together.

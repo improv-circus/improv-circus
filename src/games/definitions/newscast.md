@@ -26,3 +26,9 @@ The Anchor generally plays things straight while the other performers make their
 ## Player Tips
 
 Anchor intro typically includes one or both of a reference to the previous show (for example, “we hoped you’re enjoying your all-day ‘Hamsters Gone Wild’ marathon”) or a reference to a later headline story (“later tonight, an exclusive interview with the Pope about his obsessions with turnips”)
+
+## Host Tips
+
+**Quick explanation**
+
+> Our anchor will try to get through the news, sports, and weather. Each correspondent has a strange assignment to work into the broadcast.

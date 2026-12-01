@@ -45,6 +45,10 @@ The act now sings the full song, giving those choices room in the verses before 
 
 ## Host Tips
 
+**Quick explanation**
+
+> You'll hear the end of a song first. Our judges will tell us what supposedly happened, then our singers will perform the whole song with those details.
+
 - Explain that the audience will hear the ending first, then critiques of a performance that has not happened yet, then the full song.
 - Track the endowments so every performer gets one before cueing the full performance.
 - Keep the critiques moving so the singers and audience can remember the offers.

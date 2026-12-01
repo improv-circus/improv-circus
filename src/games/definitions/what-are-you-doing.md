@@ -14,4 +14,12 @@ One player from each team will take the field and the referee will determine who
 
 ## Host Tips
 
+**Quick explanation**
+
+> If I'm miming brushing my teeth and say ‘I'm walking a tightrope,’ you start walking a tightrope. Hesitate or name what you're actually doing and your team rotates.
+
+**Scoring**
+
+In a scored match, have tech tally referee-called rotations by team. Award the full game points to the team with fewer rotations. Agree on the tie rule before play.
+
 Ref will start with themes (activity, occupation), then 1, 2, and 3 letter suggestions (“A” = “Anteater gymnastics”, “AP” = “Anything Pertaining to wombats”, “PIT”  “Pitching Insane Torsion control”

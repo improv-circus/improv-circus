@@ -20,4 +20,8 @@ May be played with a volunteer who is in every scene regardless of rotation.
 
 ## Host Tips
 
+**Quick explanation**
+
+> Each pair has its own scene. When I call left or right, the square turns and the new front pair takes over.
+
 Ref may "reverse” (rotate in other direction) or “double rotate” to mix things up depending on the scenes

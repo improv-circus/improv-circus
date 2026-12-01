@@ -206,7 +206,7 @@
   names: ["Elimination Limerick"]
   tags: ["head-to-head"]
 - slug: eliminator-replay
-  names: ["Eliminator Replay"]
+  names: ["Eliminator Replay", "Survivor"]
   tags: ["gimmick", "replay"]
 - slug: emotional-party
   names: ["Emotional Party"]
@@ -276,7 +276,7 @@
   tags: ["gimmick"]
 - slug: hey-waiter
   names: ["Hey Waiter"]
-  tags: ["ending"]
+  tags: ["ending", "audience"]
 - slug: hipster
   names: ["Hipster"]
   tags: ["ending"]
@@ -343,6 +343,9 @@
 - slug: jam-option
   names: ["Jam Option"]
   tags: ["musical"]
+- slug: jimmy-the-pigeon
+  names: ["Jimmy the Pigeon"]
+  tags: ["ending"]
 - slug: key-change
   names: ["Key Change"]
   tags: ["musical"]
@@ -622,6 +625,9 @@
 - slug: three-headed-broadway-star
   names: ["Three-Headed Broadway Star"]
   tags: ["musical"]
+- slug: tinder-swipe
+  names: ["Tinder Swipe"]
+  tags: ["audience", "gimmick"]
 - slug: town-hall-meeting
   names: ["Town Hall Meeting"]
   tags: ["head-to-head"]

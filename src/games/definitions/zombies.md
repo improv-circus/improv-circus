@@ -27,6 +27,10 @@ If the assistant becomes a zombie next, the customer must also get them back to 
 
 ## Host Tips
 
+**Quick explanation**
+
+> After each round, you'll choose another player to become a zombie. The other players have to replay the same scene and make those zombies play their original roles.
+
 - Explain that eliminated players become moving zombies and remain in every replay.
 - Keep the original scene short enough to replay two or three times.
 - Make each elimination clear and end once the final player has attempted the scene with all the zombies.

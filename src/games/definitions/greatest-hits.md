@@ -15,3 +15,9 @@ videos:
 “The players will debut songs from a new themed compilation album.”
 
 The referee gets a suggestion for the game, and two players will step onto the field and take on the personas of infomercial pitchmen. They will banter between themselves while introducing the style and name of songs on a new compilation album based on the suggestion. Once they have pitched a song, the remaining players will perform that song. This continues until four songs have been pitched and performed.
+
+## Host Tips
+
+**Quick explanation**
+
+> Give us a theme for a greatest-hits album. Our hosts will pitch the tracks and our singers will make them up live.

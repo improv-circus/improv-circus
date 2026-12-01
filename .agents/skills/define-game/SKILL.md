@@ -63,6 +63,8 @@ videos:
 
 ## Verify and report
 
+- Before adding an external link to any game page, open the exact URL, follow redirects, and confirm that the intended content loads. A search snippet or a successful HTTP status alone is insufficient. If the destination times out, shows a generic page or access challenge, or lacks the referenced content, use a verified replacement or omit the link. Apply the additional playback and embedding checks above to YouTube videos.
+
 Run `node --test` and `TZ=UTC pnpm exec eleventy` from the project root. Inspect the generated game page and relevant index aliases, tags, related-game links, and video embeds. If the package runner is unavailable, use `TZ=UTC node node_modules/@11ty/eleventy/cmd.cjs` with the installed dependencies.
 
 Report what changed and validation results. Flag any unresolved ambiguity or unavailable supplied source rather than claiming verification passed.

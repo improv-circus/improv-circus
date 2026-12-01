@@ -16,4 +16,8 @@ May be played with a fourth player, adding the position of biting their knuckle.
 
 ## Host Tips
 
+**Quick explanation**
+
+> One player looks into the distance, one looks at another player, and one sprawls dramatically. If two players take the same position, give us an ‘Oooohh!’
+
 The audience is instructed to say “Oooohh” if two players are in the same position.
