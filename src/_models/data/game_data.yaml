@@ -460,6 +460,9 @@
 - slug: parallel-universe
   names: ["Parallel Universe"]
   tags: ["interrupt"]
+- slug: pass-the-mic
+  names: ["Pass the Mic"]
+  tags: ["head-to-head", "musical"]
 - slug: pavlovian-response
   names: ["Pavlovian Response"]
   tags: ["gimmick"]
