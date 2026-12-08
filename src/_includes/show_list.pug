@@ -1,6 +1,6 @@
 include show_card
 
-mixin show_list(shows, limit=50)
+mixin show_list(shows)
   .show_list
-    each show in shows.slice(0, limit)
+    each show in shows
       +show_card(show)

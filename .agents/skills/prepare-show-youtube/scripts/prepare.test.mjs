@@ -63,6 +63,17 @@ test('synthetic recording: preview, render, frame rate, padding, wipes and overw
     assert.match(copy,/0:00 Opening\n0:01 New Choice: it's \$fun!\n0:09 Closing/);assert.match(copy,/Recorded competitive improv comedy/);
     const repeated=spawnSync('node',[helper,'--root',root,'--spec',spec,'--mode','render'],{encoding:'utf8'});
     assert.notEqual(repeated.status,0);assert.match(repeated.stderr,/Output exists/);
+    const revised=JSON.parse(fs.readFileSync(spec,'utf8'));
+    revised.sourceMasks=[{sourceIndex:0,width:160,height:160,points:[
+      {time:'00:03',x:960,y:400},{time:'00:06',x:1000,y:400}
+    ]}];
+    fs.writeFileSync(spec,JSON.stringify(revised));
+    const rerender=call('node',[helper,'--root',root,'--spec',spec,'--mode','render','--replace']);
+    assert.deepEqual(rerender.match(/Rendering video chunk .*$/gm),['Rendering video chunk 2/3']);
+    assert.doesNotMatch(rerender,/Rendering audio/);
+    const maskFrame=spawnSync('ffmpeg',['-v','error','-ss','3','-i',output,'-frames:v','1','-vf','crop=32:32:960:384','-f','rawvideo','-pix_fmt','rgb24','-']);
+    assert.equal(maskFrame.status,0);
+    assert.ok(maskFrame.stdout.some(n=>n>150),'opaque static is visible in the rerendered game');
     assert.equal(fs.statSync(source).size,original.size);assert.equal(fs.statSync(source).mtimeMs,original.mtimeMs);
     const joinedDir=path.join(dir,'joined'); fs.mkdirSync(joinedDir);
     const joinedSource=path.join(joinedDir,'source.mp4'); fs.symlinkSync(source,joinedSource);

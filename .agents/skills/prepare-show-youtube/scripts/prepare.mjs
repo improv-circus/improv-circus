@@ -1,5 +1,6 @@
 import fs from 'node:fs';
 import os from 'node:os';
+import { createHash } from 'node:crypto';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { createRequire } from 'node:module';
@@ -186,7 +187,51 @@ function artwork(show, spec, base, work, layout) {
   run('convert',[...args,footer]);
   const website=path.join(work,'website.png'); label('improv-circus.com',{...layout.title,...layout.websiteTitle},website,font,layout.title.fill,true,true); return { footer, font, website };
 }
-function render(source, target, t, art, titles, layout, offset=0, duration=t.duration) {
+const digest = value => createHash('sha256').update(value).digest('hex');
+const fileDigest = file => digest(fs.readFileSync(file));
+const imageIdentity = file => run('identify',['-format','%w:%h:%#',file]);
+function mediaIdentity(file) {
+  const {dev,ino,size,mtimeNs}=fs.statSync(file,{bigint:true});
+  return [dev,ino,size,mtimeNs].map(String);
+}
+function prepareMasks(spec, media, timeline) {
+  insist(spec.sourceMasks===undefined || Array.isArray(spec.sourceMasks),'sourceMasks must be an array');
+  return (spec.sourceMasks??[]).map(mask=>{
+    const parts=Array.isArray(media)?media:[{start:timeline.start,end:timeline.start+timeline.duration}];
+    const {sourceIndex,width,height}=mask, part=parts[sourceIndex];
+    insist(Number.isInteger(sourceIndex) && part,'Invalid mask source index');
+    insist([width,height].every(n=>Number.isInteger(n) && n>=16 && n<=1080 && n%2===0),'Mask dimensions must be even integers between 16 and 1080');
+    insist(Array.isArray(mask.points) && mask.points.length>=2,'Supply two or more mask keyframes');
+    const points=mask.points.map(({time,x,y},i)=>{
+      insist(Number.isFinite(x) && x>=-width && x<=1920+width && Number.isFinite(y) && y>=-height && y<=1080+height,'Invalid mask position');
+      const at=seconds(time);
+      insist(at>=part.start && at<=part.end && (!i || at>seconds(mask.points[i-1].time)),'Mask keyframes must be ordered and within the retained source');
+      return {at,x,y};
+    });
+    return {sourceIndex,width,height,points};
+  });
+}
+function maskFilters(mask, input, output, from, matte=false) {
+  const {points,width,height}=mask;
+  const coordinate=(axis,half)=>{
+    let expression=String(points.at(-1)[axis]-half);
+    for(let i=points.length-2;i>=0;i--) {
+      const first=points[i], last=points[i+1], start=first.at-from;
+      const slope=(last[axis]-first[axis])/(last.at-first.at);
+      expression=`if(lt(t,${last.at-from}),${first[axis]-half}+(t-(${start}))*${slope},${expression})`;
+    }
+    return expression;
+  };
+  const radius=Math.min(width,height)*0.30;
+  const edge=`pow(max(abs(X-W/2)-(W/2-${radius}),0),2)+pow(max(abs(Y-H/2)-(H/2-${radius}),0),2)`;
+  const grain='mod(abs(sin(floor(X/12)*127.1+floor(Y/12)*311.7+floor(N/4)*74.7)*43758.5453),1)';
+  const shade=matte?'255':`40+floor((${grain})*5)*44`;
+  return [
+    `color=black:s=${width}x${height}:r=30,format=rgba,geq=r='${shade}':g='${shade}':b='${shade}':a='255*lte(${edge},${radius**2})',trim=end_frame=20,loop=loop=-1:size=20:start=0,setpts=N/30/TB[${output}box]`,
+    `[${input}][${output}box]overlay=x='${coordinate('x',width/2)}':y='${coordinate('y',height/2)}':enable='between(t,${points[0].at-from},${points.at(-1).at-from})':shortest=1[${output}]`
+  ];
+}
+function render(source, target, t, art, titles, layout, offset=0, duration=t.duration, videoOnly=false) {
   const args=['-hide_banner','-loglevel','warning','-nostdin'], filters=[];
   let count=1;
   const patchSource=(input,output,sourceIndex,from)=>{
@@ -197,6 +242,26 @@ function render(source, target, t, art, titles, layout, offset=0, duration=t.dur
       filters.push(`[${last}][${count++}:v]overlay=${patch.x}:${patch.y}:format=yuv420:shortest=1:enable='gte(t,${Math.max(0,patch.time-from)})'[${next}]`);
       last=next;
     }
+    const masks=art.sourceMasks.filter(mask=>mask.sourceIndex===sourceIndex
+      && mask.points[0].at<from+duration && mask.points.at(-1).at>=from);
+    const blur=art.sourceMaskBlur && masks.length;
+    if(blur) {
+      filters.push(`[${last}]split=2[${output}original][${output}softSource]`);
+      filters.push(`[${output}softSource]scale=240:135,gblur=sigma=${8*art.sourceMaskBlur}:steps=3,scale=1920:1080[${output}soft]`);
+      filters.push(`color=black:s=1920x1080:r=30[${output}matte]`);
+      last=`${output}matte`;
+    }
+    for(const [j,mask] of masks.entries()) {
+      const next=`masked${sourceIndex}_${j}`;
+      filters.push(...maskFilters(mask,last,next,from,blur));
+      last=next;
+    }
+    if(blur) {
+      filters.push(`[${last}]format=gray,scale=in_range=limited:out_range=full,setparams=range=full[${output}alpha]`);
+      filters.push(`[${output}soft][${output}alpha]alphamerge[${output}blurred]`);
+      filters.push(`[${output}original][${output}blurred]overlay=shortest=1[${output}]`);
+      return;
+    }
     filters.push(`[${last}]null[${output}]`);
   };
   if (Array.isArray(source)) {
@@ -206,7 +271,7 @@ function render(source, target, t, art, titles, layout, offset=0, duration=t.dur
       const from=Math.max(offset,p.at), to=Math.min(offset+duration,p.at+p.end-p.start);
       args.push('-ss',String(p.start+from-p.at),'-t',String(to-from),'-i',p.source);
       filters.push(`[${i}:v]setpts=PTS-STARTPTS,scale=1920:1080:force_original_aspect_ratio=decrease:force_divisible_by=2,pad=1920:1080:(ow-iw)/2:(oh-ih)/2:black,setsar=1,fps=30,format=yuv420p,settb=AVTB[source${i}]`);
-      filters.push(`[${i}:a]asetpts=PTS-STARTPTS,aresample=48000,aformat=sample_fmts=fltp:channel_layouts=stereo[pa${i}]`);
+      if(!videoOnly) filters.push(`[${i}:a]asetpts=PTS-STARTPTS,aresample=48000,aformat=sample_fmts=fltp:channel_layouts=stereo[pa${i}]`);
     });
     parts.forEach((p,i)=>patchSource(`source${i}`,`pv${i}`,p.index,p.start+Math.max(offset,p.at)-p.at));
     let v='pv0', a='pa0';
@@ -224,15 +289,16 @@ function render(source, target, t, art, titles, layout, offset=0, duration=t.dur
       const pieces=transition>0 ? `[prefix${i}][fade${i}][rest${i}]` : `[fade${i}][rest${i}]`;
       if(transition===0) filters.push(`[prefix${i}]nullsink`);
       filters.push(`${pieces}concat=n=${transition>0?3:2}:v=1:a=0[jv${i}]`);
-      filters.push(`[${a}][pa${i}]acrossfade=d=${fade}:c1=tri:c2=tri[ja${i}]`);
+      if(!videoOnly) filters.push(`[${a}][pa${i}]acrossfade=d=${fade}:c1=tri:c2=tri[ja${i}]`);
       v=`jv${i}`; a=`ja${i}`;
     }
-    filters.push(`[${v}]null[v0]`, `[${a}]${audioFilter}[a]`);
+    filters.push(`[${v}]null[v0]`);
+    if(!videoOnly) filters.push(`[${a}]${audioFilter}[a]`);
   } else {
     args.push('-ss',String(t.start+offset),'-i',source);
     filters.push(`[0:v:0]trim=duration=${duration},setpts=PTS-STARTPTS,scale=w='trunc(iw*sar/2)*2':h=ih,setsar=1,scale=1920:1080:force_original_aspect_ratio=decrease:force_divisible_by=2,pad=1920:1080:(ow-iw)/2:(oh-ih)/2:black[source0]`);
     patchSource('source0','v0',0,t.start+offset);
-    filters.push(`[0:a:0]atrim=duration=${duration},asetpts=PTS-STARTPTS,${audioFilter}[a]`);
+    if(!videoOnly) filters.push(`[0:a:0]atrim=duration=${duration},asetpts=PTS-STARTPTS,${audioFilter}[a]`);
   }
   args.push('-loop','1','-framerate','30','-i',art.footer,'-loop','1','-framerate','30','-i',art.website);
   for (const title of titles) args.push('-loop','1','-framerate','30','-i',title.file);
@@ -259,7 +325,7 @@ function render(source, target, t, art, titles, layout, offset=0, duration=t.dur
     filters.push(`[${last}][title${i}]overlay=${layout.title.x}:${layout.title.y}:eof_action=pass:repeatlast=0:format=yuv420:enable='between(t,${start},${start+visible})'[v${i+2}]`);
     last=`v${i+2}`;
   });
-  if(art.intro && offset<art.intro.complete) {
+  if(!videoOnly && art.intro && offset<art.intro.complete) {
     const musicIndex=count+2+titles.length;
     args.push('-ss',String(offset),'-t',String(Math.min(duration,art.intro.complete-offset)),'-i',art.intro.source);
     // Keep existing normalization upstream, before the opening override.
@@ -267,10 +333,80 @@ function render(source, target, t, art, titles, layout, offset=0, duration=t.dur
     filters[audioIndex]=filters[audioIndex].replace('[a]','[showAudio]');
     filters.push(...introAudioFilters('showAudio',`${musicIndex}:a:0`,art.intro.complete,offset));
   }
-  args.push('-filter_complex_threads','1','-filter_complex',filters.join(';'),'-map',`[${last}]`,'-map','[a]',
+  args.push('-filter_complex_threads','1','-filter_complex',filters.join(';'),'-map',`[${last}]`,
     '-t',String(duration),'-c:v','libx264','-preset','medium','-b:v','8M','-maxrate','8M','-bufsize','16M','-pix_fmt','yuv420p','-fps_mode','passthrough','-enc_time_base:v','1:90000',
-    '-c:a','aac','-b:a','192k',...Object.entries(art.metadata??{}).flatMap(([key,value])=>['-metadata',`${key}=${value}`]),'-movflags','+faststart','-n',target);
+    ...(videoOnly?[]:['-map','[a]','-c:a','aac','-b:a','192k',...metadataArgs(art.metadata)]),'-movflags','+faststart','-n',target);
   run(process.execPath,[path.join(home,'scripts/progress.mjs'),String(duration),'Rendering',...args],false);
+}
+const metadataArgs = metadata => Object.entries(metadata).flatMap(([key,value])=>['-metadata',`${key}=${value}`]);
+function renderAudio(media, t, intro, target) {
+  const args=['-hide_banner','-loglevel','error','-nostdin'], filters=[];
+  const parts=Array.isArray(media)?media:[{source:media,start:t.start,end:t.start+t.duration}];
+  let audio='audio0';
+  parts.forEach((part,i)=>{
+    const length=part.end-part.start;
+    args.push('-ss',String(part.start),'-t',String(length),'-i',part.source);
+    filters.push(`[${i}:a:0]atrim=duration=${length},asetpts=PTS-STARTPTS${parts.length>1?',aresample=48000,aformat=sample_fmts=fltp:channel_layouts=stereo':''}[audio${i}]`);
+    if(i) {
+      filters.push(`[${audio}][audio${i}]acrossfade=d=${part.fade}:c1=tri:c2=tri[joinAudio${i}]`);
+      audio=`joinAudio${i}`;
+    }
+  });
+  filters.push(`[${audio}]${audioFilter}[${intro?'showAudio':'a'}]`);
+  if(intro) {
+    args.push('-t',String(intro.complete),'-i',intro.source);
+    filters.push(...introAudioFilters('showAudio',`${parts.length}:a:0`,intro.complete));
+  }
+  args.push('-filter_complex',filters.join(';'),'-map','[a]','-t',String(t.duration),'-c:a','aac','-b:a','192k','-n',target);
+  run(process.execPath,[path.join(home,'scripts/progress.mjs'),String(t.duration),'Rendering audio',...args],false);
+}
+function renderChunks(media, target, t, art, titles, layout, cache, work) {
+  const joined=Array.isArray(media);
+  const cuts=[...new Set([0,...t.segments.map(s=>s.time),t.wrapUp??t.duration,t.duration])]
+    .sort((a,b)=>a-b)
+    .filter(cut=>!joined || !media.slice(1).some(part=>cut>=part.at && cut<part.at+part.fade));
+  fs.mkdirSync(cache,{recursive:true});
+  const code=fileDigest(fileURLToPath(import.meta.url));
+  const source=joined?media.map(({source,...part})=>[mediaIdentity(source),part]):mediaIdentity(media);
+  const artwork=[imageIdentity(art.footer),imageIdentity(art.website)];
+  const paths=[];
+  // Cache completed streams by their render inputs. The temporary file is
+  // renamed only after FFmpeg closes it successfully.
+  function cached(key, encode) {
+    const name=digest(JSON.stringify([code,source,key]))+'.mp4';
+    const file=path.join(cache,name);
+    if(!fs.existsSync(file)) {
+      const temp=path.join(work,name);
+      encode(temp);
+      fs.renameSync(temp,file);
+    }
+    return file;
+  }
+  for(let i=0;i<cuts.length-1;i++) {
+    const offset=cuts[i], end=cuts[i+1], duration=end-offset;
+    const visibleTitles=titles.filter(({segment:s})=>s.time<end && s.end>offset);
+    const overlaps=(sourceIndex,start,stop)=>joined
+      ? media.some(p=>p.index===sourceIndex && p.at<end && p.at+p.end-p.start>offset && start<p.start+end-p.at && stop>=p.start+offset-p.at)
+      : start<t.start+end && stop>=t.start+offset;
+    const masks=art.sourceMasks.filter(m=>overlaps(m.sourceIndex,m.points[0].at,m.points.at(-1).at));
+    const overlays=art.sourceOverlays.filter(p=>overlaps(p.sourceIndex,p.time,Infinity))
+      .map(({file,...patch})=>[patch,imageIdentity(file)]);
+    const titleKey=visibleTitles.map(({file,segment})=>[imageIdentity(file),segment]);
+    const opening=t.segments.find(s=>s.titled)?.time??t.duration;
+    const lastGame=t.segments.findLast(s=>s.titled), last=t.segments.at(-1);
+    const closing=t.wrapUp??(lastGame?(last.titled?lastGame.end-4.5:last.time):t.duration);
+    const key=['video',t.start,offset,end,layout,artwork,titleKey,opening,closing,masks,overlays,masks.length?art.sourceMaskBlur:null];
+    paths.push(cached(key,temp=>{
+      console.log(`Rendering video chunk ${i+1}/${cuts.length-1}`);
+      render(media,temp,t,art,visibleTitles,layout,offset,duration,true);
+    }));
+  }
+  const intro=art.intro?[mediaIdentity(art.intro.source),art.intro.complete]:null;
+  const audio=cached(['audio',t.start,t.duration,intro],temp=>renderAudio(media,t,art.intro,temp));
+  const list=path.join(work,'chunks.txt');
+  const escape=file=>file.replaceAll("'", "'\\''");
+  fs.writeFileSync(list,paths.map((file,i)=>`file '${escape(file)}'\nduration ${cuts[i+1]-cuts[i]}`).join('\n')+'\n');
+  run('ffmpeg',['-v','error','-f','concat','-safe','0','-i',list,'-i',audio,'-map','0:v:0','-map','1:a:0','-c','copy',...metadataArgs(art.metadata),'-movflags','+faststart','-n',target]);
 }
 export async function main(argv=process.argv.slice(2)) {
   const opts={};
@@ -328,6 +464,7 @@ export async function main(argv=process.argv.slice(2)) {
   insist(tempRoot!==directory && !tempRoot.startsWith(directory+path.sep),'Temporary files must stay outside the final show directory');
   fs.mkdirSync(tempRoot,{recursive:true});
   if(mode==='highlights') {
+    insist(!spec.sourceMasks?.length,'Use the redacted render as the source for highlights');
     insist(opts['--candidates'],'Supply --candidates with a local temporary directory');
     const candidates=path.resolve(opts['--candidates']);
     insist(candidates!==directory && !candidates.startsWith(directory+path.sep),'Keep candidate images outside the final show directory');
@@ -360,6 +497,9 @@ export async function main(argv=process.argv.slice(2)) {
     art.metadata=videoMetadata(show,spec,t);
     art.intro=intro;
     art.sourceOverlays=prepareSourceOverlays(spec,media,t,base,work);
+    art.sourceMasks=prepareMasks(spec,media,t);
+    insist(spec.sourceMaskBlur===undefined || (Number.isFinite(spec.sourceMaskBlur) && spec.sourceMaskBlur>0 && spec.sourceMaskBlur<=1),'sourceMaskBlur must be a fraction above zero and at most one');
+    art.sourceMaskBlur=spec.sourceMaskBlur;
     for(const [i,s] of t.segments.entries()) if(s.titled) {
       const file=path.join(work,`title${i}.png`); label(s.name,layout.title,file,art.font,layout.title.fill,true); titles.push({file,segment:s});
     }
@@ -385,7 +525,8 @@ export async function main(argv=process.argv.slice(2)) {
     for(const file of [output,copy]) insist(opts['--replace']||!fs.existsSync(file),`Output exists; explicit replacement authorization required: ${file}`);
     const stagedDir=fs.mkdtempSync(path.join(work,'render-'));
     try {
-      const staged=path.join(stagedDir,'video.mp4'); render(media,staged,t,art,titles,layout);
+      const staged=path.join(stagedDir,'video.mp4');
+      renderChunks(media,staged,t,art,titles,layout,path.join(tempRoot,`${stem}-chunks`),stagedDir);
       const result=probe(staged), video=result.streams.find(s=>s.codec_type==='video'),audio=result.streams.find(s=>s.codec_type==='audio');
       insist(video?.width===1920 && video.height===1080 && video.codec_name==='h264' && video.pix_fmt==='yuv420p' && audio?.codec_name==='aac','Output stream validation failed');
       insist(Math.abs(Number(result.format.duration)-t.duration)<0.25,'Output duration validation failed');

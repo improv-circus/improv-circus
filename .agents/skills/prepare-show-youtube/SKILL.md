@@ -53,6 +53,16 @@ The helper requires Node with project dependencies, FFmpeg/FFprobe and ImageMagi
 
 Only apply a repair when requested. Store `sourceOverlays: [{"sourceIndex":0,"sourceStart":"05:47.82","image":"patch.png","x":615.12,"y":67.38,"width":722.29,"height":406.48,"crop":{"left":3.7559,"top":3.1921,"right":5.7566,"bottom":6.3003}}]`. `sourceIndex` is zero-based; `sourceStart` is an original-source timestamp. Clarify whether user times are source-relative or relative to the trimmed show, and whether placement describes the image before or after cropping. The helper interprets the placement as the full image before cropping: resize it to the supplied rectangle, crop inward by the percentage of each edge, and retain the cropped image’s inset position and scale. Round fractional geometry to the nearest output pixel. Coordinates use the normalized 1920×1080 frame. Composite onto the specified source before source crossfades, so the repair leaves with that source. Validate geometry and timing and retain supplied values in the show specification. If a time-limited positioning/timing review is requested, produce that preview and wait for approval before full rendering.
 
+## Volunteer face masks
+
+Use supplied game and source timecodes to locate volunteers. Track each face through entrances, turns, occlusions, and exits. Store the reviewed mask keyframes as `sourceMasks: [{"sourceIndex":0,"width":200,"height":192,"points":[{"time":"56:40.5","x":1880,"y":480},{"time":"56:41.5","x":1720,"y":460}]}]`. Times are original-source timestamps. Coordinates are mask centers in the normalized 1920×1080 frame. The renderer interpolates positions between the first and last keyframes and fills the rounded mask with opaque blocky static. Use separate tracks when the required mask size changes. Review affected excerpts before rendering and honor any requested approval. For stills from a masked recording, use approved redacted frames.
+
+## Game-by-game rendering
+
+For an approved blur effect, set `sourceMaskBlur` to a fraction of the full blur strength such as `0.5`. Review the effect and mask coverage in motion.
+
+Full renders encode video between segment starts and the wrap-up marker, then join the chunks by stream copy. A source crossfade stays in one chunk when a segment boundary lands inside it. The audio is processed once across the complete show and muxed with the joined video. Keep the chunk cache under the same `tempDirectory` while revisions are pending. Changing a mask invalidates the chunks that overlap it. Rerun with the same specification and temporary directory to reuse the other chunks. Replacing an existing final output still requires explicit authorization and `--replace`.
+
 ## Promotional stills
 
 Produce five suggested promotional stills per game, plus a labeled contact sheet per game, as a separate operation using the original recordings. This does not require rendering or rerendering the full video. Read [references/highlights.md](references/highlights.md) for candidate sampling, visual selection and export commands. Keep candidate frames and selection records temporary; publish only selected source-resolution JPEGs and contact sheets inside the show directory. They must be clean, uncropped images without added video branding. Opening/closing selections are optional. If fewer than five usable distinct moments exist, deliver fewer and explain why rather than padding with duplicates.
@@ -90,6 +100,8 @@ The helper checks source streams, timestamps, dependencies and assets before ren
 Existing outputs are never replaced implicitly. Use `--replace` only after the user explicitly authorizes replacement for those destinations. Filesystem escalation is still required outside permitted write roots; a marketing symlink does not expand permissions. Return output links and verification results. Leave everything local and uncommitted unless separately instructed.
 
 ## Published game examples
+
+In the YouTube description, direct viewers to the next show with `For our next show and tickets, visit https://improv-circus.com/tickets`. Replace the generated link to the recorded show's page in the saved description.
 
 This skill does not upload videos. After a full render and its verification complete, ask the user to provide the YouTube link or ID after they upload and publish the video. When they provide it, invoke `$add-games-videos` with that link or ID and the generated timestamped YouTube description. Do not invoke this post-step for previews. The game-video skill updates existing game definition pages and reports game names without a matching page.
 

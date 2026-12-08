@@ -266,6 +266,15 @@ chick_flick:
   social:
     instagram: chickflickimprov
 
+worlds_collide:
+  name: Worlds Collide
+  team: true
+  image: worlds_collide.png
+  bio: >-
+    The Pride of Fremont! Our musical improv troupe will take you on a spell-bounding journey full of magical moments, emotions, and laughter!
+  social:
+    instagram: worldscollidemusical
+
 puppet_party:
   name: Puppet Party
   team: true
