@@ -1,0 +1,64 @@
+name: Sync show signups
+
+on:
+  schedule:
+    - cron: '23 16 * * *'
+  workflow_dispatch:
+
+concurrency:
+  group: sync-show-signups
+  cancel-in-progress: false
+
+permissions: {}
+
+jobs:
+  sync:
+    if: github.repository == 'improv-circus/improv-circus' && github.ref_name == github.event.repository.default_branch
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      actions: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 26.x
+      - uses: pnpm/action-setup@v6
+      - run: pnpm install --frozen-lockfile
+      - run: node scripts/sync-show-signups.mjs
+
+      - name: Commit, push, and dispatch the site build
+        env:
+          GH_TOKEN: ${{ github.token }}
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+        run: |
+          show_file=src/_models/data/show_data.yaml
+          if git diff --quiet -- "$show_file"; then
+            exit 0
+          fi
+
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -- "$show_file"
+          git commit -m 'Sync show signups'
+          git push origin "HEAD:refs/heads/$DEFAULT_BRANCH"
+          gh workflow run build-deploy.yaml --ref "$DEFAULT_BRANCH"
+
+  notify:
+    needs: sync
+    if: failure()
+    runs-on: ubuntu-latest
+    permissions:
+      issues: write
+    steps:
+      - name: Assign the failure to dan-drew
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          issue=$(gh api --method POST "repos/$GH_REPO/issues" \
+            -f title='Show signup sync failed' \
+            -f body="The scheduled signup sync failed. See the [workflow run]($RUN_URL) for the error." \
+            -f 'assignees[]=dan-drew')
+          jq -e '.assignees | any(.login == "dan-drew")' <<< "$issue"
