@@ -136,3 +136,31 @@ chanticleers: &chanticleers
 live_wire_chanticleers:
   <<: *livewire
   <<: *chanticleers
+
+synergy:
+  name: Synergy Theater
+  link: https://www.synergytheater.com/
+  social:
+    facebook: SynergyTheater
+  location:
+    name: Lesher Center for the Arts
+    street: 1601 Civic Drive
+    city: Walnut Creek
+    state: CA
+    zip: "94596"
+    lat: 37.90092
+    lng: -122.06352
+
+berkeley_rep_school:
+  name: Berkeley Rep School of Theatre
+  link: https://www.berkeleyrep.org/about-school-of-theatre-yhdl
+  social:
+    instagram: berkeleyrep_schooloftheatre
+    facebook: berkeleyrepschool
+  location:
+    street: 2071 Addison Street
+    city: Berkeley
+    state: CA
+    zip: "94704"
+    lat: 37.871164
+    lng: -122.2691109
