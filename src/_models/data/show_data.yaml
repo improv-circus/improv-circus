@@ -54,6 +54,20 @@
   when: { date: "2027-02-06", time: "18:30" }
   players: [dan, brendan, catherine, christian, gabe, ming, tom, sara, yap]
   guest_players: [worlds_collide]
+- type: 'wry_vs_dry_aot'
+  when:
+    date: '2027-03-06'
+    time: '18:30'
+  players:
+    - 'christian'
+    - 'dan'
+- type: 'wry_vs_dry_aot'
+  when:
+    date: '2027-04-03'
+    time: '18:30'
+  players:
+    - 'christian'
+    - 'dan'
 
 #
 # OLD SHOWS
