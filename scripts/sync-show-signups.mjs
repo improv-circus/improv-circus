@@ -5,7 +5,12 @@ import * as yaml from 'js-yaml'
 const dataDir = 'src/_models/data'
 const showFile = `${dataDir}/show_data.yaml`
 const sheetUrl = 'https://docs.google.com/spreadsheets/u/0/d/1XfMdDAYucZjzPU1wIhCVzNo3pJ9XFUIF/htmlview/sheet?pli=1&headers=true&gid=2020719966'
-const showTypes = new Map([['wry vs dry|aot', { type: 'wry_vs_dry_aot', time: '18:30' }]])
+const showTypes = new Map([
+  ['wry vs dry|aot', { type: 'wry_vs_dry_aot', time: '18:30' }],
+  ['improv circus|aot', { type: 'improv_circus_aot_sat1', time: '18:30' }],
+])
+const improvCircusStartDate = '2027-01-02'
+const yamlSchema = yaml.CORE_SCHEMA.withTags(yaml.mergeTag)
 const rosterStatuses = new Set(['confirmed', 'wanna host', 'can host'])
 const ignoredStatuses = new Set(['', 'mebbe', 'def no'])
 const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Los_Angeles' }).format()
@@ -78,11 +83,14 @@ function signupShows(rows, players, types) {
     const name = names[column] ?? ''
     const theater = theaters[column] ?? ''
     const mapping = showTypes.get(`${normalize(name)}|${normalize(theater)}`)
-    if (!mapping || !types[mapping.type]?.theater) {
+    const type = mapping?.type === 'wry_vs_dry_aot' && date >= improvCircusStartDate
+      ? 'improv_circus_aot_sat1'
+      : mapping?.type
+    if (!mapping || !types[type]?.theater) {
       throw new Error(`${date}: no show configuration for "${name}" at "${theater}"`)
     }
 
-    const key = `${date}|${types[mapping.type].theater}`
+    const key = `${date}|${types[type].theater}`
     if (seen.has(key)) throw new Error(`${date}: duplicate signup columns for "${theater}"`)
     seen.add(key)
 
@@ -101,9 +109,9 @@ function signupShows(rows, players, types) {
     }
 
     const guest = guests[column] ? playerId(players, guests[column], true, date) : undefined
-    const show = { type: mapping.type, when: { date, time: mapping.time }, players: [...roster] }
+    const show = { type, when: { date, time: mapping.time }, players: [...roster] }
     if (guest) {
-      show.name = `${types[mapping.type].name} feat. ${players[guest].name}`
+      show.name = `${types[type].name} feat. ${players[guest].name}`
       show.guest_players = [guest]
     }
     signups.set(key, show)
@@ -171,8 +179,8 @@ const [source, playerData, typeData] = await Promise.all([
   readFile(`${dataDir}/player_data.yaml`, 'utf8'),
   readFile(`${dataDir}/show_types.yaml`, 'utf8'),
 ])
-const players = yaml.load(playerData)
-const types = yaml.load(typeData)
+const players = yaml.load(playerData, { schema: yamlSchema })
+const types = yaml.load(typeData, { schema: yamlSchema })
 const signups = signupShows(sheetRows(await response.text()), players, types)
 const result = updateShows(source, signups, types)
 if (result !== source) await writeFile(showFile, result)

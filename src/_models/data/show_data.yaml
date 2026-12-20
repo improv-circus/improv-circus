@@ -67,36 +67,6 @@
   players:
     - 'christian'
     - 'dan'
-- type: 'wry_vs_dry_aot'
-  when:
-    date: '2027-01-02'
-    time: '18:30'
-  players:
-    - 'brendan'
-    - 'dan'
-    - 'gabe'
-    - 'mark'
-    - 'mary'
-    - 'ming'
-    - 'tom'
-    - 'yap'
-- type: 'wry_vs_dry_aot'
-  when:
-    date: '2027-02-06'
-    time: '18:30'
-  players:
-    - 'brendan'
-    - 'catherine'
-    - 'christian'
-    - 'dan'
-    - 'ming'
-    - 'tom'
-    - 'yap'
-    - 'sara'
-  name: 'undefined feat. Worlds Collide'
-  guest_players:
-    - 'worlds_collide'
-
 #
 # OLD SHOWS
 #
