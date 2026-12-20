@@ -45,6 +45,8 @@ improv_circus_aot_sat1:
   <<: *wry_vs_dry_aot
   name: Improv Circus
   slug: improv_circus_aot_sat1
+  image: improv_circus_aot_sat1.jpg
+  banner_image: improv_circus_banner_aot_sat1.jpg
   description: |
     Come one, come all for a hilarious evening of competitive improv comedy!
     Cheer on two teams as they square off for your laughs and points based on
