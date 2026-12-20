@@ -40,3 +40,32 @@ wry_vs_dry_aot_sat3:
   <<: *wry_vs_dry_aot
   image: wry_vs_dry.png
   banner_image: wry_vs_dry_banner.png
+
+improv_circus_aot_sat1:
+  <<: *wry_vs_dry_aot
+  name: Improv Circus
+  slug: improv_circus_aot_sat1
+  description: |
+    Come one, come all for a hilarious evening of competitive improv comedy!
+    Cheer on two teams as they square off for your laughs and points based on
+    your suggestions! Games! Singing! Puns! Crazy characters! Who will win? You decide!
+
+    This show is for everyone: Bring your kids! Bring Nana and Poppop!
+    Bring that crazy Uncle who collects Cabbage Patch Kids and Funko Pops!
+    Co-workers in desperate need of a morale event?! All are welcome!!!
+  tickets:
+    description: "Online: Adults $12, Kids $10. At the door: Adults $15, Kids $12."
+    link: https://www.alloutcomedytheater.com/wry-vs-dry-comedy-for-kids
+    offers:
+      - cost: 12
+        type: online
+        description: 'Adults'
+      - cost: 15
+        type: in-store
+        description: 'Adults'
+      - cost: 10
+        type: online
+        description: 'Kids'
+      - cost: 12
+        type: in-store
+        description: 'Kids'

@@ -45,12 +45,11 @@
   players: [dan, mary, dylan, christian, ming, gabe, brendan, tom, catherine]
   guest_players: [chick_flick]
 -
-  type: wry_vs_dry_aot
+  type: improv_circus_aot_sat1
   when: { date: "2027-01-02", time: "18:30" }
   players: [dan,brendan,gabe,mary,ming,tom,mal,mark,yap]
 -
-  type: wry_vs_dry_aot
-  name: Wry vs. Dry feat. Worlds Collide
+  type: improv_circus_aot_sat1
   when: { date: "2027-02-06", time: "18:30" }
   players: [dan,brendan,catherine,christian,ming,tom,sara,yap]
   guest_players: [worlds_collide]
