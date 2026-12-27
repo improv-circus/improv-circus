@@ -56,18 +56,18 @@ improv_circus_aot_sat1:
     Bring that crazy Uncle who collects Cabbage Patch Kids and Funko Pops!
     Co-workers in desperate need of a morale event?! All are welcome!!!
   tickets:
-    description: "Online: Adults $12, Kids $10. At the door: Adults $15, Kids $12."
+    description: "Online: Adults $15, Kids $12. At the door: Adults $18, Kids $15."
     link: https://www.alloutcomedytheater.com/wry-vs-dry-comedy-for-kids
     offers:
-      - cost: 12
+      - cost: 15
         type: online
         description: 'Adults'
-      - cost: 15
+      - cost: 18
         type: in-store
         description: 'Adults'
-      - cost: 10
+      - cost: 12
         type: online
         description: 'Kids'
-      - cost: 12
+      - cost: 15
         type: in-store
         description: 'Kids'

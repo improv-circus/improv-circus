@@ -36,11 +36,22 @@ These lengths are editorial targets, not asserted platform limits. Put the hook 
 | --- | --- | --- |
 | Facebook post | About 40–100 words; clear invitation, local venue, date/time; optional 0–3 relevant hashtags | Include `https://improv-circus.com/tickets` directly in the organic post. Check link rendering before publication. |
 | Facebook Reel | About 20–60 words; short hook, date/time and venue; optional 0–3 hashtags | Prefer “Details at improv-circus.com/tickets”; do not depend on a Reel caption URL being clickable. Paid version uses website CTA button. |
-| Instagram post | About 40–100 words; compelling first line, short readable paragraphs, 0–5 relevant hashtags | Bio variant: “Show details and tickets via the link in bio.” Use only after setting/checking the bio link to the tickets page. Fallback: “Details at improv-circus.com/tickets.” Do not imply ordinary caption URLs are clickable. |
-| Instagram Reel | About 20–60 words; concise complementary caption, avoid merely repeating every graphic line | Same bio/fallback rule as Instagram feed; paid version refers to website button rather than bio. |
-| TikTok | Aim for 1–2 short sentences, ideally under 150 characters for a short variant when required facts fit; otherwise favor accurate facts over an arbitrary length | Use “Details at improv-circus.com/tickets” or a bio variant conditional on an available configured website link. Do not rely on a caption URL being clickable. |
+| Instagram post | About 40–100 words; compelling first line, short readable paragraphs, 0–5 relevant hashtags | Use “Details at improv-circus.com/tickets.” Use a bio CTA only if the link is confirmed. Do not imply ordinary caption URLs are clickable. |
+| Instagram Reel | About 20–60 words; concise complementary caption, avoid merely repeating every graphic line | Same link rule as Instagram feed. |
+| TikTok | Aim for 1–2 short sentences, ideally under 150 characters for a short variant when required facts fit; otherwise favor accurate facts over an arbitrary length | Use “Details at improv-circus.com/tickets.” Use a bio CTA only if the link is confirmed. Do not rely on a caption URL being clickable. |
+| Instagram and Facebook Stories | Reuse each platform's approved vertical video. The image carries the event facts. Auto-published Stories have no separate caption in the scheduling workflow. | The visible website on the artwork is the fallback. Interactive link stickers require manual publishing. |
+| YouTube Short | Reuse the approved TikTok vertical video, with a factual title and short description combining a playful hook and show facts. | Include the tickets destination in the description and artwork; do not promise clickable Shorts-description URLs. |
 
-Paid/boosted alternatives: short hook, factual event summary, one “Learn more” or appropriate available website-button CTA. Button destination is `https://improv-circus.com/tickets`. Do not invent a configured button or claim an ad has been set up. For TikTok Non-Spark captions, avoid clickable-link claims, @ mentions, and hashtags per the cited ad specification; organic/Spark copy can differ. Keep captions short because overlays reduce the usable artwork area. Overlay copy should use 2–4 short lines emphasizing show, date/time and CTA, within the artwork safe zone; it must not cover existing required details. Event blurbs should stand alone. Alt text should prioritize show identity and factual displayed details over decorative adjectives.
+
+Alt text should prioritize show identity and factual displayed details over decorative adjectives.
+
+For explicitly requested paid/boosted copy, use a short hook, factual event summary and suitable website-button CTA to `https://improv-circus.com/tickets`. Do not invent a configured button or claim an ad has been set up. For TikTok Non-Spark paid captions, avoid clickable-link claims, @ mentions and hashtags. For requested overlay copy, keep text within the safe area without covering required details.
+
+## Metricool posting capabilities
+
+- [Metricool Instagram posting](https://help.metricool.com/schedule-and-post-on-instagram-6b6q5): Instagram feed posts and Reels support collaborators and media tags; the current limit is five collaborators. Stories do not support native collaborator invitations or auto-published interactive stickers.
+- [Metricool API limitations](https://help.metricool.com/api-limitations-per-social-network-n7zlr): Facebook does not expose collaborator invitations via the API. Use available matching-platform mentions instead. TikTok and YouTube support video posts, including a YouTube Short; schedule the supported video format.
+- [Metricool TikTok posting](https://help.metricool.com/schedule-and-post-on-tiktok-bkepi): apply the own-brand disclosure when promoting the brand's show. Preserve the selected approved embedded soundtrack.
 
 ## Source record and verification limits
 
