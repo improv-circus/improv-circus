@@ -45,6 +45,7 @@ improv_circus_aot_sat1:
   <<: *wry_vs_dry_aot
   name: Improv Circus
   slug: improv_circus_aot_sat1
+  duration: 60
   image: improv_circus_aot_sat1.jpg
   banner_image: improv_circus_banner_aot_sat1.jpg
   description: |
